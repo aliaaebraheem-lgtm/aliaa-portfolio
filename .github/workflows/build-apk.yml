@@ -15,10 +15,10 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
+      - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Setup Node
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -40,7 +40,7 @@ jobs:
           npm install @capacitor/core@7 @capacitor/android@7
           npm install --save-dev @capacitor/cli@7 @capacitor/assets@3 sharp
 
-      - name: Prepare Application
+      - name: Prepare Application Assets
         run: |
           mkdir -p www assets
 
@@ -50,12 +50,15 @@ jobs:
           import sharp from 'sharp';
 
           await sharp('aliaa-logo.png')
-            .resize(1024, 1024, {fit:'contain', background:'#101e30'})
+            .resize(1024, 1024, {
+              fit: 'contain',
+              background: '#101e30'
+            })
             .png()
             .toFile('assets/icon-only.png');
 
           const logo = await sharp('aliaa-logo.png')
-            .resize(900, 900, {fit:'contain'})
+            .resize(900, 900, { fit: 'contain' })
             .png()
             .toBuffer();
 
@@ -67,16 +70,29 @@ jobs:
               background: '#101e30'
             }
           })
-          .composite([{input:logo, gravity:'centre'}])
-          .png()
-          .toFile('assets/splash.png');
+            .composite([{ input: logo, gravity: 'centre' }])
+            .png()
+            .toFile('assets/splash.png');
           NODE
 
+      - name: Initialize Capacitor
+        run: |
           npx cap init "العلياء بورتفوليو" com.aliaadent.portfolio --web-dir=www
 
+      - name: Create Android Project
+        run: |
+          npx cap add android
+
+      - name: Generate App Icon and Splash Screen
+        run: |
           npx capacitor-assets generate --android
 
-          npx cap add android
+      - name: Set Arabic Application Name
+        run: |
+          sed -i 's#<string name="app_name">.*</string>#<string name="app_name">العلياء بورتفوليو</string>#' android/app/src/main/res/values/strings.xml
+
+      - name: Sync Android Project
+        run: |
           npx cap sync android
 
       - name: Build APK
