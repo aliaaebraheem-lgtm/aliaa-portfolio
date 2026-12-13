@@ -31,6 +31,8 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools platforms;android-35 build-tools;35.0.0
 
       - name: Install Capacitor
         run: |
@@ -42,7 +44,7 @@ jobs:
         run: |
           mkdir -p www
           cp index.html manifest.webmanifest sw.js icon.png icon.svg aliaa-logo.png www/
-          npx cap init "العلياء بورتفوليو" com.aliaadent.portfolio --web-dir=www
+          npx cap init "Aliaa Portfolio" com.aliaadent.portfolio --web-dir=www
           npx cap add android
           npx cap sync android
 
