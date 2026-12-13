@@ -55,7 +55,7 @@ jobs:
               background: '#101e30'
             })
             .png()
-            .toFile('assets/icon-only.png');
+            .toFile('assets/icon.png');
 
           const logo = await sharp('aliaa-logo.png')
             .resize(900, 900, { fit: 'contain' })
