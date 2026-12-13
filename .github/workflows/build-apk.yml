@@ -38,13 +38,44 @@ jobs:
         run: |
           npm init -y
           npm install @capacitor/core@7 @capacitor/android@7
-          npm install --save-dev @capacitor/cli@7
+          npm install --save-dev @capacitor/cli@7 @capacitor/assets@3 sharp
 
-      - name: Prepare application
+      - name: Prepare Application
         run: |
-          mkdir -p www
+          mkdir -p www assets
+
           cp index.html manifest.webmanifest sw.js icon.png icon.svg aliaa-logo.png www/
-          npx cap init "Aliaa Portfolio" com.aliaadent.portfolio --web-dir=www
+
+          node --input-type=module <<'NODE'
+          import sharp from 'sharp';
+
+          await sharp('aliaa-logo.png')
+            .resize(1024, 1024, {fit:'contain', background:'#101e30'})
+            .png()
+            .toFile('assets/icon-only.png');
+
+          const logo = await sharp('aliaa-logo.png')
+            .resize(900, 900, {fit:'contain'})
+            .png()
+            .toBuffer();
+
+          await sharp({
+            create: {
+              width: 2732,
+              height: 2732,
+              channels: 4,
+              background: '#101e30'
+            }
+          })
+          .composite([{input:logo, gravity:'centre'}])
+          .png()
+          .toFile('assets/splash.png');
+          NODE
+
+          npx cap init "العلياء بورتفوليو" com.aliaadent.portfolio --web-dir=www
+
+          npx capacitor-assets generate --android
+
           npx cap add android
           npx cap sync android
 
